@@ -323,7 +323,7 @@ function createRenderer(canvas) {
     text('LIVES', 34, 62, 12, '#9fb4ff', 'left', 'bold');
   }
 
-  function drawHUD(s, best) {
+  function drawHUD(s, best, screen) {
     // Top bar.
     ctx.fillStyle = 'rgba(4,7,26,0.72)';
     ctx.fillRect(0, 0, W, 84);
@@ -354,7 +354,8 @@ function createRenderer(canvas) {
       text('COMBO x' + s.comboMult + '  ·  ' + s.combo + ' CHAIN', W / 2, 116, 14, '#ffe27a', 'center', 'bold');
     }
     // Boss health bar, centred near the bottom so it never covers the boss.
-    if (s.boss) {
+    // Hidden on the game-over screen, where the restart prompt sits there.
+    if (s.boss && screen !== SCREEN_OVER) {
       const bw = 460;
       const bx = W / 2 - bw / 2, by = H - 108;
       text(s.boss.name, W / 2, by - 14, 15, '#ff8fa3', 'center', 'bold');
@@ -476,7 +477,7 @@ function createRenderer(canvas) {
       drawBullets(s);
       drawParticles(s);
       drawTexts(s);
-      drawHUD(s, best);
+      drawHUD(s, best, screen);
       if (screen === SCREEN_DRAFT) drawDraft(s);
       else if (screen === SCREEN_PAUSED) drawPaused(s);
       else if (screen === SCREEN_OVER) drawGameOver(s, best);
