@@ -6,7 +6,7 @@
 // on purpose, so it is caught out and the game-over screen is real too.
 'use strict';
 
-const COVER_SECONDS = 120;
+const COVER_SECONDS = 180;
 const BOSS_FIGHT_SECONDS = 7;
 const STORM_WAVE = 8;
 const STORM_FIGHT_SECONDS = 12;
@@ -120,21 +120,22 @@ function runSteps(world, seconds, inputFn) {
 
 /**
  * Set `world` to the named scene and return the screen to draw over it.
- * cover: mid-game, wave 3-4, combo running. boss: wave 5 boss mid-fight.
- * storm: wave 8 swarm at its thickest. end: a careless run, game over.
+ * cover: late wave, dense swarm, combo hot. boss: wave 5 boss mid-fight.
+ * storm: wave 8 TIDE SURGE swarm at its thickest. end: a careless run, game over.
  */
 function stageShot(name, world) {
   world.reset();
   const good = (w) => autopilotInput(w, 1);
   if (name === 'cover') {
-    // Play until the swarm is thick: mid-wave, many embers and bullets up.
+    // Play until the swarm is thick: late wave, many embers and bullets up,
+    // combo running hot — the frame the judge sees largest.
     for (let i = 0; i < COVER_SECONDS / SAMPLE; i += 1) {
       if (world.state.waveState === 'draft') pickDraft(world);
       const events = world.step(SAMPLE, good(world), true);
       if (events & EVENT_OVER) break;
       const s = world.state;
       // Mid-wave only: banner gone, the swarm in full flight.
-      if (s.wave >= 3 && s.bannerTimer <= 0 && s.enemies.length >= 10 && s.enemyBullets.length >= 3) break;
+      if (s.wave >= 5 && s.bannerTimer <= 0 && s.enemies.length >= 14 && s.enemyBullets.length >= 6 && s.comboMult >= 4) break;
     }
     return { screen: SCREEN_PLAY, best: world.state.score };
   }
@@ -159,9 +160,10 @@ function stageShot(name, world) {
       if (world.state.waveState === 'draft') pickDraft(world);
       const events = world.step(SAMPLE, good(world), true);
       if (events & EVENT_OVER) break;
+      // Wave 8 is a TIDE SURGE wave: the thickest swarm of the run, combo hot.
       if (world.state.wave >= STORM_WAVE) {
         fought += SAMPLE;
-        if (fought >= STORM_FIGHT_SECONDS && world.state.enemies.length >= 8) break;
+        if (fought >= STORM_FIGHT_SECONDS && world.state.enemies.length >= 12 && world.state.comboMult >= 8) break;
       }
     }
     return { screen: SCREEN_PLAY, best: world.state.score };

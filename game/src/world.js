@@ -1,6 +1,7 @@
 // The rules: one fixed-step world. Enemies spawn from the dark edges in
 // escalating waves, the lantern-skiff shoots where the mouse points, kills
-// chain a combo multiplier, near misses pay graze, and every fifth wave a boss
+// chain a combo multiplier, near misses pay graze, every fourth wave is a
+// TIDE SURGE (faster spawns, x1.5 score), and every fifth wave a boss
 // arrives with its own bullet pattern. Between waves the player drafts one of
 // three upgrades. Everything here is deterministic given the seed: the same
 // seed and the same inputs replay the same game, which is how the screenshots
@@ -11,7 +12,7 @@ function createWorld(rng) {
   const state = {
     time: 0, score: 0, best: 0,
     lives: START_LIVES, maxLives: START_LIVES,
-    wave: 0, waveState: 'idle', waveTimer: 0, banner: '', bannerTimer: 0,
+    wave: 0, waveState: 'idle', waveTimer: 0, banner: '', bannerTimer: 0, surge: false,
     kills: 0, shots: 0, hits: 0, grazes: 0,
     combo: 0, comboMult: 1, comboTimer: 0, bestCombo: 0,
     shake: 0, flash: 0, slowmo: 0,
@@ -38,7 +39,7 @@ function createWorld(rng) {
     state.time = 0; state.score = 0;
     state.lives = START_LIVES; state.maxLives = START_LIVES;
     state.wave = 0; state.waveState = 'idle'; state.waveTimer = 0;
-    state.banner = ''; state.bannerTimer = 0;
+    state.banner = ''; state.bannerTimer = 0; state.surge = false;
     state.kills = 0; state.shots = 0; state.hits = 0; state.grazes = 0;
     state.combo = 0; state.comboMult = 1; state.comboTimer = 0; state.bestCombo = 0;
     state.shake = 0; state.flash = 0; state.slowmo = 0;
@@ -118,6 +119,7 @@ function createWorld(rng) {
     const comp = waveComp(n);
     state.banner = comp.banner;
     state.bannerTimer = 2.6;
+    state.surge = !!comp.surge;
     state.spawnQueue = [];
     for (const [kind, count] of comp.list) {
       if (kind === 'boss') continue; // the boss enters via the __boss__ marker
@@ -165,7 +167,7 @@ function createWorld(rng) {
   }
 
   function awardScore(base, x, y, label) {
-    const gained = base * state.comboMult;
+    const gained = Math.round(base * state.comboMult * (state.surge ? 1.5 : 1));
     state.score += gained;
     if (label) addText(x, y, '+' + gained + (label ? ' ' + label : ''), '#ffe27a', 15);
     return gained;
@@ -383,11 +385,13 @@ function createWorld(rng) {
     const p = state.player;
     if (state.waveState === 'fight' && p.alive) {
       // Spawning: a steady trickle from the queue, in bursts while it is long,
-      // so a wave arrives as a swarm rather than a queue.
+      // so a wave arrives as a swarm rather than a queue. Surge waves arrive
+      // twice as fast, in threes.
       state.waveTimer += dt;
-      if (state.spawnQueue.length > 0 && state.waveTimer > 0.18) {
+      const spawnInterval = state.surge ? 0.09 : 0.18;
+      if (state.spawnQueue.length > 0 && state.waveTimer > spawnInterval) {
         state.waveTimer = 0;
-        const burst = state.spawnQueue.length > 10 ? 2 : 1;
+        const burst = state.surge ? 3 : state.spawnQueue.length > 10 ? 2 : 1;
         for (let n = 0; n < burst && state.spawnQueue.length > 0; n += 1) {
           const next = state.spawnQueue.shift();
           if (next === '__boss__') {

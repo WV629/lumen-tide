@@ -338,7 +338,11 @@ function createRenderer(canvas) {
     text('WAVE', W - 34, 22, 13, '#9fb4ff', 'right', 'bold');
     text(String(s.wave).padStart(2, '0'), W - 34, 50, 34, '#ffe27a', 'right', 'bold');
     const left = s.spawnQueue.length + s.enemies.length;
-    text(left + ' EMBERS LEFT', W - 34, 74, 12, '#8a94c8', 'right', 'bold');
+    if (s.surge) {
+      text('TIDE SURGE x1.5', W - 34, 74, 12, '#ff9d00', 'right', 'bold');
+    } else {
+      text(left + ' EMBERS LEFT', W - 34, 74, 12, '#8a94c8', 'right', 'bold');
+    }
     // Combo meter under the score.
     if (s.comboMult > 1 || s.combo > 0) {
       const cw = 180;

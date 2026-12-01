@@ -107,11 +107,16 @@ function waveComp(wave) {
   if (wave % 5 === 0) {
     const boss = BOSSES[wave] || BOSSES[15];
     comp.push(['boss', 1]);
-    return { list: comp, boss, banner: 'WARNING — ' + boss.name };
+    return { list: comp, boss, banner: 'WARNING — ' + boss.name, surge: false };
+  }
+  // Every fourth wave the harbor boils: a surge wave spawns faster, in
+  // bigger bursts, and pays half again on every kill.
+  if (wave % 4 === 0) {
+    return { list: comp, boss: null, banner: 'TIDE SURGE — THE HARBOR BOILS', surge: true };
   }
   const banners = [
     'THE EMBERS RISE', 'THE TIDE QUICKENS', 'THEY COME IN RINGS',
     'THE DARK LEARNS', 'HOLD THE LIGHT', 'THE HARBOR BURNS',
   ];
-  return { list: comp, boss: null, banner: banners[(wave - 1) % banners.length] };
+  return { list: comp, boss: null, banner: banners[(wave - 1) % banners.length], surge: false };
 }
